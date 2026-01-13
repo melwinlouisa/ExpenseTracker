@@ -1,0 +1,15 @@
+node_modules
+
+# Distribution files (too large for git)
+dist/
+github-release/
+*.dmg
+*.zip
+*.app
+
+# macOS
+.DS_Store
+
+# Build artifacts
+build/
+out/

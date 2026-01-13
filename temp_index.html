@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <button class="nav-btn active" data-view="dashboard">🏠 Home</button>
+            <button class="nav-btn" data-view="accounts">🏦 Accounts</button>
+            <button class="nav-btn" data-view="expenses">📋 Expenses</button>
+            <button class="nav-btn" data-view="analytics">📈 Analytics</button>
+            <button class="nav-btn" data-view="settings">⚙️ Settings</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Home View (formerly Dashboard) -->
+            <div id="dashboard-view" class="view active">
+                <div class="dashboard-header">
+                    <div class="dashboard-title">
+                        <h1>Financial Dashboard</h1>
+                        <p class="dashboard-description">Overview of your current financial status and recent expense activity</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-metrics">
+                    <div class="metric-card primary">
+                        <div class="metric-header">
+                            <span class="metric-icon">💰</span>
+                            <span class="metric-title">Total Expenses</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="dashboard-total-expenses">$0.00</span>
+                            <span class="metric-subtitle">Current Month</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card secondary">
+                        <div class="metric-header">
+                            <span class="metric-icon">✅</span>
+                            <span class="metric-title">Paid Expenses</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="dashboard-paid-expenses">$0.00</span>
+                            <span class="metric-subtitle">This Month</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card accent">
+                        <div class="metric-header">
+                            <span class="metric-icon">⏳</span>
+                            <span class="metric-title">Pending Expenses</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="dashboard-pending-expenses">$0.00</span>
+                            <span class="metric-subtitle">Due Soon</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card info">
+                        <div class="metric-header">
+                            <span class="metric-icon">📊</span>
+                            <span class="metric-title">Active Reports</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="dashboard-active-reports">0</span>
+                            <span class="metric-subtitle">Monthly Reports</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3>Recent Expense Activity</h3>
+                        <div id="recent-expenses" class="recent-expenses-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Upcoming Payments</h3>
+                        <div id="upcoming-payments" class="upcoming-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Category Breakdown</h3>
+                        <div class="chart-container">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accounts View -->
+            <div id="accounts-view" class="view">
+                <div class="accounts-header">
+                    <div class="accounts-title">
+                        <h1>Account Management</h1>
+                        <p class="accounts-description">Manage your financial accounts, track balances, and configure payment settings</p>
+                    </div>
+                    <div class="accounts-controls">
+                        <button id="add-account-btn-main" class="modern-btn primary">
+                            <span class="btn-icon">+</span>
+                            Add New Account
+                        </button>
+                        <button id="refresh-balances-btn" class="modern-btn secondary">
+                            <span class="btn-icon">🔄</span>
+                            Refresh Balances
+                        </button>
+                    </div>
+                </div>
+
+                <div class="accounts-metrics">
+                    <div class="metric-card primary">
+                        <div class="metric-header">
+                            <span class="metric-icon">💰</span>
+                            <span class="metric-title">Incoming Accounts</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="incoming-count">0</span>
+                            <span class="metric-subtitle">Savings & Investments</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card secondary">
+                        <div class="metric-header">
+                            <span class="metric-icon">💸</span>
+                            <span class="metric-title">Outgoing Accounts</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="outgoing-count">0</span>
+                            <span class="metric-subtitle">Bills & Expenses</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card accent">
+                        <div class="metric-header">
+                            <span class="metric-icon">🔄</span>
+                            <span class="metric-title">Auto Pay Enabled</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="autopay-count">0</span>
+                            <span class="metric-subtitle">Automated Payments</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-card info">
+                        <div class="metric-header">
+                            <span class="metric-icon">📊</span>
+                            <span class="metric-title">Total Accounts</span>
+                        </div>
+                        <div class="metric-main">
+                            <span class="metric-number" id="total-accounts">0</span>
+                            <span class="metric-subtitle">Active Accounts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accounts-content">
+                    <div class="accounts-list-header">
+                        <div class="accounts-header-left">
+                            <h2>My Accounts</h2>
+                            <span class="accounts-count" id="accounts-count">0 accounts</span>
+                        </div>
+                        <div class="accounts-header-right">
+                            <div class="view-toggle">
+                                <button class="view-toggle-btn active" data-view="tile" id="tile-view-btn">
+                                    <span>⊞</span> Tile
+                                </button>
+                                <button class="view-toggle-btn" data-view="list" id="list-view-btn">
+                                    <span>☰</span> List
+                                </button>
+                            </div>
+                            <div class="search-controls">
+                                <div class="search-box">
+                                    <input type="text" id="account-search" placeholder="Search accounts..." class="search-input">
+                                    <span class="search-icon">🔍</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accounts-filters">
+                        <div class="filter-group">
+                            <label>Account Type:</label>
+                            <select id="account-type-filter" class="filter-select">
+                                <option value="">All Account Types</option>
+                                <option value="banking">Banking</option>
+                                <option value="credit">Credit Cards</option>
+                                <option value="loan">Loans</option>
+                                <option value="investment">Investments</option>
+                                <option value="insurance">Insurance</option>
+                                <option value="utility">Utilities</option>
+                                <option value="subscription">Subscriptions</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Cash Flow:</label>
+                            <select id="account-flow-filter" class="filter-select">
+                                <option value="">All Cash Flow</option>
+                                <option value="incoming">Incoming</option>
+                                <option value="outgoing">Outgoing</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Category:</label>
+                            <select id="account-category-filter" class="filter-select">
+                                <option value="">All Categories</option>
+                                <!-- Populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Auto Pay:</label>
+                            <select id="account-autopay-filter" class="filter-select">
+                                <option value="">All Accounts</option>
+                                <option value="enabled">Auto Pay Enabled</option>
+                                <option value="disabled">Manual Pay</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Status:</label>
+                            <select id="account-status-filter" class="filter-select">
+                                <option value="">All Accounts</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <button class="clear-filters-btn" id="clear-filters-btn">Clear Filters</button>
+                    </div>
+                    
+                    <div class="accounts-container">
+                        <div class="accounts-grid tile-view" id="accounts-grid">
+                            <!-- Account cards will be populated by JavaScript -->
+                        </div>
+                        
+                        <div class="accounts-list list-view" id="accounts-list" style="display: none;">
+                            <div class="list-header">
+                                <div class="list-col">Account</div>
+                                <div class="list-col">Type</div>
+                                <div class="list-col">Category</div>
+                                <div class="list-col">Balance</div>
+                                <div class="list-col">Due Date</div>
+                                <div class="list-col">Auto Pay</div>
+                                <div class="list-col">Actions</div>
+                            </div>
+                            <div class="list-body" id="accounts-list-body">
+                                <!-- List items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-accounts-state" id="empty-accounts-state" style="display: none;">
+                        <div class="empty-icon">🏦</div>
+                        <h3>No Accounts Found</h3>
+                        <p>Add your first account to start managing your finances</p>
+                        <button class="modern-btn primary" onclick="expenseTracker.openAddAccountPage()">
+                            <span class="btn-icon">+</span>
+                            Add Your First Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Detail View -->
+            <div id="account-detail-view" class="view">
+                <div class="account-detail-header">
+                    <div class="account-detail-nav">
+                        <button class="back-btn" id="back-to-accounts-btn">
+                            <span class="btn-icon">←</span>
+                            Back to Accounts
+                        </button>
+                        <div class="account-detail-title">
+                            <h1 id="account-detail-name">Account Details</h1>
+                            <span class="account-detail-type" id="account-detail-type">Credit Card</span>
+                        </div>
+                    </div>
+                    <div class="account-detail-actions">
+                        <button class="modern-btn secondary" id="debug-db-btn" style="display: none;">
+                            <span class="btn-icon">🔍</span>
+                            Debug DB
+                        </button>
+                        <button class="modern-btn secondary" id="upload-statement-btn">
+                            <span class="btn-icon">📄</span>
+                            Upload Statement
+                        </button>
+                        <button class="modern-btn danger" id="archive-account-btn">
+                            <span class="btn-icon">📦</span>
+                            Archive
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Account Balance Trend Chart -->
+                <div class="account-trend-section">
+                    <div class="trend-card">
+                        <div class="trend-header">
+                            <h3>Balance Trend</h3>
+                            <div class="trend-controls">
+                                <select id="trend-period-select" class="clean-select">
+                                    <option value="6months">Last 6 Months</option>
+                                    <option value="1year">Last Year</option>
+                                    <option value="2years">Last 2 Years</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="trend-chart-container">
+                            <canvas id="account-trend-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Detail Tabs -->
+                <div class="account-detail-tabs">
+                    <div class="tab-navigation">
+                        <button class="tab-btn active" data-tab="overview">Overview</button>
+                        <button class="tab-btn" data-tab="transactions">Transactions</button>
+                        <button class="tab-btn" data-tab="statements">Statements</button>
+                        <button class="tab-btn" data-tab="autopay">Auto Pay</button>
+                        <button class="tab-btn" data-tab="history">History</button>
+                        <button class="tab-btn" data-tab="reconciliation">Reconciliation</button>
+                    </div>
+
+                    <!-- Overview Tab -->
+                    <div id="overview-tab" class="tab-content active">
+                        <div class="overview-instructions">
+                            <p><strong>💡 Tip:</strong> Click on any field below to edit it inline. Changes are saved automatically when you press Enter or click outside the field.</p>
+                        </div>
+                        
+                        <!-- Manual Save/Cancel Buttons (hidden by default) -->
+                        <div class="inline-edit-controls" id="inline-edit-controls" style="display: none;">
+                            <button class="modern-btn primary" id="save-inline-edit">
+                                <span class="btn-icon">💾</span>
+                                Save Changes
+                            </button>
+                            <button class="modern-btn secondary" id="cancel-inline-edit">
+                                <span class="btn-icon">❌</span>
+                                Cancel
+                            </button>
+                        </div>
+                        <div class="overview-grid">
+                            <div class="overview-card">
+                                <h4>Account Information</h4>
+                                <div class="info-grid">
+                                    <div class="info-item editable" data-field="account_type">
+                                        <label>Account Type</label>
+                                        <span class="info-value" id="overview-account-type">-</span>
+                                        <select class="info-edit" style="display: none;">
+                                            <option value="banking">Banking</option>
+                                            <option value="credit">Credit Card</option>
+                                            <option value="loan">Loan</option>
+                                            <option value="investment">Investment</option>
+                                            <option value="insurance">Insurance</option>
+                                            <option value="utility">Utility</option>
+                                            <option value="subscription">Subscription</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item editable" data-field="institution">
+                                        <label>Institution</label>
+                                        <span class="info-value" id="overview-institution">-</span>
+                                        <input type="text" class="info-edit" style="display: none;" placeholder="e.g., Chase Bank">
+                                    </div>
+                                    <div class="info-item editable" data-field="category">
+                                        <label>Category</label>
+                                        <span class="info-value" id="overview-category">-</span>
+                                        <select class="info-edit" style="display: none;" id="overview-category-select">
+                                            <!-- Populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="info-item editable" data-field="account_number">
+                                        <label>Account Number</label>
+                                        <span class="info-value" id="overview-account-number">-</span>
+                                        <input type="text" class="info-edit" style="display: none;" placeholder="****1234" maxlength="8">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Current Balance</label>
+                                        <span id="overview-balance" class="balance-amount">$0.00</span>
+                                    </div>
+                                    <div class="info-item editable" data-field="credit_limit">
+                                        <label>Credit Limit</label>
+                                        <span class="info-value" id="overview-credit-limit">-</span>
+                                        <input type="number" class="info-edit" style="display: none;" step="0.01" placeholder="0.00">
+                                    </div>
+                                    <div class="info-item editable" data-field="interest_rate">
+                                        <label>Interest Rate (%)</label>
+                                        <span class="info-value" id="overview-interest-rate">-</span>
+                                        <input type="number" class="info-edit" style="display: none;" step="0.01" placeholder="0.00" min="0" max="100">
+                                    </div>
+                                    <div class="info-item editable" data-field="monthly_fee">
+                                        <label>Monthly Fee/Premium ($)</label>
+                                        <span class="info-value" id="overview-monthly-fee">-</span>
+                                        <input type="number" class="info-edit" style="display: none;" step="0.01" placeholder="0.00" min="0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="overview-card">
+                                <h4>Payment Settings</h4>
+                                <div class="info-grid">
+                                    <div class="info-item editable" data-field="default_due_date">
+                                        <label>Due Date</label>
+                                        <span class="info-value" id="overview-due-date">-</span>
+                                        <select class="info-edit" style="display: none;">
+                                            <option value="">Select Day...</option>
+                                            <!-- Days 1-31 will be populated -->
+                                        </select>
+                                    </div>
+                                    <div class="info-item editable" data-field="autopay_enabled">
+                                        <label>Auto Pay</label>
+                                        <span class="info-value" id="overview-autopay">-</span>
+                                        <select class="info-edit" style="display: none;">
+                                            <option value="0">Disabled</option>
+                                            <option value="1">Enabled</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item editable" data-field="autopay_account">
+                                        <label>Auto Pay Account</label>
+                                        <span class="info-value" id="overview-autopay-account">-</span>
+                                        <select class="info-edit" style="display: none;" id="overview-autopay-account-select">
+                                            <option value="">Select Account...</option>
+                                            <!-- Populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="info-item editable" data-field="payment_schedule">
+                                        <label>Payment Schedule</label>
+                                        <span class="info-value" id="overview-payment-schedule">-</span>
+                                        <select class="info-edit" style="display: none;">
+                                            <option value="monthly">Monthly</option>
+                                            <option value="quarterly">Quarterly</option>
+                                            <option value="semi-annually">Semi-Annually</option>
+                                            <option value="annually">Annually</option>
+                                            <option value="bi-weekly">Bi-Weekly</option>
+                                            <option value="weekly">Weekly</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="overview-card">
+                                <h4>Contact Information</h4>
+                                <div class="info-grid">
+                                    <div class="info-item editable" data-field="website_url">
+                                        <label>Website</label>
+                                        <span class="info-value" id="overview-website">-</span>
+                                        <input type="url" class="info-edit" style="display: none;" placeholder="https://www.example.com">
+                                    </div>
+                                    <div class="info-item editable" data-field="phone_number">
+                                        <label>Phone</label>
+                                        <span class="info-value" id="overview-phone">-</span>
+                                        <input type="tel" class="info-edit" style="display: none;" placeholder="(555) 123-4567">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Tab -->
+                    <div id="transactions-tab" class="tab-content">
+                        <div class="transactions-header">
+                            <h4>Recent Transactions</h4>
+                            <button class="modern-btn secondary" id="add-transaction-btn">
+                                <span class="btn-icon">+</span>
+                                Add Transaction
+                            </button>
+                        </div>
+                        <div class="transactions-table-container">
+                            <table class="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Balance</th>
+                                        <th>Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-tbody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Statements Tab -->
+                    <div id="statements-tab" class="tab-content">
+                        <div class="statements-header">
+                            <h4>Account Statements</h4>
+                            <div class="statements-actions">
+                                <input type="file" id="statement-file-input" accept=".csv,.xlsx,.xls" style="display: none;">
+                                <button class="modern-btn primary" id="upload-statement-csv-btn">
+                                    <span class="btn-icon">📄</span>
+                                    Upload CSV Statement
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="upload-instructions">
+                            <div class="instruction-card">
+                                <h5>CSV Upload Instructions</h5>
+                                <p>Upload your bank/credit card statements in CSV format for automatic transaction import and reconciliation.</p>
+                                <ul>
+                                    <li>Supported formats: CSV, Excel (.xlsx, .xls)</li>
+                                    <li>Required columns: Date, Description, Amount</li>
+                                    <li>Optional columns: Balance, Category, Reference</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="statements-list" id="statements-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Auto Pay Tab -->
+                    <div id="autopay-tab" class="tab-content">
+                        <div class="autopay-settings">
+                            <h4>Auto Pay Configuration</h4>
+                            <div class="autopay-info">
+                                <p><strong>💡 Tip:</strong> You can use any of your banking accounts, credit cards, or loan accounts for auto pay. Most subscriptions and bills can be paid via credit cards.</p>
+                            </div>
+                            <div class="autopay-form">
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="autopay-enabled-toggle">
+                                        <span class="checkbox-text">Auto Pay Enabled</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label>Auto Pay Account</label>
+                                    <select id="autopay-account-select" class="clean-select">
+                                        <option value="">Select Account...</option>
+                                        <!-- Populated by JavaScript -->
+                                    </select>
+                                    <small class="field-help">Choose the account that will be charged for auto payments</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Payment Amount</label>
+                                    <select id="autopay-amount-type" class="clean-select">
+                                        <option value="minimum">Minimum Payment</option>
+                                        <option value="statement_balance">Statement Balance</option>
+                                        <option value="current_balance">Current Balance</option>
+                                        <option value="fixed_amount">Fixed Amount</option>
+                                    </select>
+                                    <small class="field-help">Select how much to pay automatically</small>
+                                </div>
+                                <button class="modern-btn primary" id="save-autopay-settings">
+                                    <span class="btn-icon">💾</span>
+                                    Save Auto Pay Settings
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div id="history-tab" class="tab-content">
+                        <div class="history-timeline">
+                            <h4>Account History</h4>
+                            <div class="timeline" id="account-timeline">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reconciliation Tab -->
+                    <div id="reconciliation-tab" class="tab-content">
+                        <div class="reconciliation-section">
+                            <h4>Statement Reconciliation</h4>
+                            <p>Compare uploaded statements with expense report entries to ensure accuracy.</p>
+                            
+                            <div class="reconciliation-controls">
+                                <select id="reconciliation-period" class="clean-select">
+                                    <option value="">Select Period...</option>
+                                </select>
+                                <button class="modern-btn primary" id="start-reconciliation">
+                                    Start Reconciliation
+                                </button>
+                            </div>
+
+                            <div class="reconciliation-results" id="reconciliation-results" style="display: none;">
+                                <div class="reconciliation-summary">
+                                    <div class="summary-item">
+                                        <label>Statement Transactions</label>
+                                        <span id="statement-count">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>Expense Report Entries</label>
+                                        <span id="expense-count">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>Matched</label>
+                                        <span id="matched-count">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <label>Unmatched</label>
+                                        <span id="unmatched-count">0</span>
+                                    </div>
+                                </div>
+
+                                <div class="reconciliation-table-container">
+                                    <table class="reconciliation-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Statement Date</th>
+                                                <th>Statement Description</th>
+                                                <th>Statement Amount</th>
+                                                <th>Expense Report</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="reconciliation-tbody">
+                                            <!-- Populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add/Edit Account Full Page View -->
+            <div id="add-account-view" class="view">
+                <div class="add-account-header">
+                    <div class="add-account-nav">
+                        <button class="back-btn" id="back-to-accounts-from-add">
+                            <span class="btn-icon">←</span>
+                            Back to Accounts
+                        </button>
+                        <div class="add-account-title">
+                            <h1 id="add-account-page-title">Add New Account</h1>
+                            <p>Create a new account to track your finances</p>
+                        </div>
+                    </div>
+                    <div class="add-account-actions">
+                        <button class="modern-btn secondary" id="cancel-add-account">
+                            <span class="btn-icon">❌</span>
+                            Cancel
+                        </button>
+                        <button class="modern-btn primary" id="save-add-account">
+                            <span class="btn-icon">💾</span>
+                            Save Account
+                        </button>
+                    </div>
+                </div>
+
+                <div class="add-account-content">
+                    <div class="add-account-tabs">
+                        <button class="tab-btn active" data-tab="add-basic">📋 Basic Info</button>
+                        <button class="tab-btn" data-tab="add-financial">💰 Financial Details</button>
+                        <button class="tab-btn" data-tab="add-autopay">🔄 Auto Pay Settings</button>
+                        <button class="tab-btn" data-tab="add-contact">📞 Contact & Notes</button>
+                    </div>
+
+                    <!-- Basic Info Tab -->
+                    <div id="add-basic-tab" class="tab-content active">
+                        <div class="form-section-container">
+                            <div class="form-section">
+                                <h3>Account Details</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="add-account-name">Account Name *</label>
+                                        <input type="text" id="add-account-name" required placeholder="e.g., Chase Sapphire Credit Card">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-type">Account Type *</label>
+                                        <select id="add-account-type" required>
+                                            <option value="">Select Type...</option>
+                                            <option value="banking">Banking</option>
+                                            <option value="credit">Credit Card</option>
+                                            <option value="loan">Loan</option>
+                                            <option value="investment">Investment</option>
+                                            <option value="insurance">Insurance</option>
+                                            <option value="utility">Utility</option>
+                                            <option value="subscription">Subscription</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-subtype">Account Subtype</label>
+                                        <select id="add-account-subtype">
+                                            <option value="">Select Subtype...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-category">Category *</label>
+                                        <select id="add-account-category" required>
+                                            <!-- Populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-flow-type">Cash Flow Type *</label>
+                                        <select id="add-account-flow-type" required>
+                                            <option value="outgoing">Outgoing (Bills, Expenses)</option>
+                                            <option value="incoming">Incoming (Savings, Investments)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label for="add-account-description">Description</label>
+                                        <textarea id="add-account-description" rows="3" placeholder="Brief description of this account..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financial Details Tab -->
+                    <div id="add-financial-tab" class="tab-content">
+                        <div class="form-section-container">
+                            <div class="form-section">
+                                <h3>Financial Information</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="add-account-institution">Institution</label>
+                                        <input type="text" id="add-account-institution" placeholder="e.g., Chase Bank">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-number">Account Number (Last 4 digits)</label>
+                                        <input type="text" id="add-account-number" placeholder="****1234" maxlength="8">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-balance">Current Balance</label>
+                                        <input type="number" id="add-account-balance" step="0.01" placeholder="0.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-credit-limit">Credit Limit</label>
+                                        <input type="number" id="add-account-credit-limit" step="0.01" placeholder="0.00">
+                                        <small class="form-help">For credit cards and lines of credit</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-interest-rate">Interest Rate (%)</label>
+                                        <input type="number" id="add-account-interest-rate" step="0.01" placeholder="0.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-monthly-fee">Monthly Fee/Premium ($)</label>
+                                        <input type="number" id="add-account-monthly-fee" step="0.01" placeholder="0.00">
+                                        <small class="form-help">For subscriptions, memberships, and accounts with monthly fees</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-due-date">Default Due Date</label>
+                                        <select id="add-account-due-date">
+                                            <option value="">Select Day...</option>
+                                            <!-- Days 1-31 will be populated -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto Pay Settings Tab -->
+                    <div id="add-autopay-tab" class="tab-content">
+                        <div class="form-section-container">
+                            <div class="form-section">
+                                <h3>Auto Pay Configuration</h3>
+                                <div class="form-grid">
+                                    <div class="form-group full-width">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="add-account-autopay-enabled">
+                                            <span class="checkmark"></span>
+                                            Enable Auto Pay for this account
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-autopay-account">Auto Pay From Account</label>
+                                        <select id="add-account-autopay-account">
+                                            <option value="">Select Account...</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-autopay-amount-type">Auto Pay Amount</label>
+                                        <select id="add-account-autopay-amount-type">
+                                            <option value="minimum">Minimum Payment</option>
+                                            <option value="statement_balance">Statement Balance</option>
+                                            <option value="full_balance">Full Balance</option>
+                                            <option value="fixed_payment">Fixed Amount</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact & Notes Tab -->
+                    <div id="add-contact-tab" class="tab-content">
+                        <div class="form-section-container">
+                            <div class="form-section">
+                                <h3>Contact Information</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="add-account-website">Website URL</label>
+                                        <input type="url" id="add-account-website" placeholder="https://www.example.com">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-phone">Phone Number</label>
+                                        <input type="tel" id="add-account-phone" placeholder="(555) 123-4567">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="add-account-logo-url">Logo URL</label>
+                                        <div class="input-group">
+                                            <input type="url" id="add-account-logo-url" placeholder="https://example.com/logo.png">
+                                            <button type="button" class="btn btn-secondary btn-small" id="add-fetch-logo-btn" title="Fetch logo from website">
+                                                🔍
+                                            </button>
+                                        </div>
+                                        <small class="form-help">Optional: URL to account provider's logo (auto-fetched from website)</small>
+                                    </div>
+                                    <div class="form-group full-width">
+                                        <label for="add-account-notes">Notes</label>
+                                        <textarea id="add-account-notes" rows="4" placeholder="Additional notes about this account..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expenses View -->
+            <div id="expenses-view" class="view">
+                <div class="expenses-header-modern">
+                    <div class="expenses-title">
+                        <h1>Monthly Expense Reports</h1>
+                        <p>Track and manage your expenses by month with detailed reports</p>
+                    </div>
+                    <div class="expenses-controls">
+                        <button id="create-monthly-report-btn" class="modern-btn primary">
+                            <span class="btn-icon">📊</span>
+                            Create Monthly Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="monthly-report-container">
+                    <!-- Reports Grid -->
+                    <div class="reports-grid-section" id="reports-grid-section">
+                        <div class="reports-grid-header">
+                            <h2>Your Monthly Reports</h2>
+                            <div class="reports-filters">
+                                <select id="reports-status-filter" class="clean-select">
+                                    <option value="">All Reports</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="reports-grid" id="reports-grid">
+                            <!-- Report tiles will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Monthly Report Header (shown when editing a report) -->
+                    <div class="report-header" id="report-header" style="display: none;">
+                        <div class="report-info">
+                            <h2 id="report-title">January 2026 Expense Report</h2>
+                            <p class="report-description">Track and manage your monthly expenses with quick entry and detailed reporting</p>
+                            <div class="report-stats">
+                                <div class="report-stat">
+                                    <span class="stat-label">Total Expenses</span>
+                                    <span class="stat-value" id="report-total">$0.00</span>
+                                </div>
+                                <div class="report-stat">
+                                    <span class="stat-label">Paid</span>
+                                    <span class="stat-value" id="report-paid">$0.00</span>
+                                </div>
+                                <div class="report-stat">
+                                    <span class="stat-label">Pending</span>
+                                    <span class="stat-value" id="report-pending">$0.00</span>
+                                </div>
+                                <div class="report-stat">
+                                    <span class="stat-label">Accounts</span>
+                                    <span class="stat-value" id="report-accounts">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button id="toggle-quick-entry-btn" class="modern-btn secondary">
+                                <span class="btn-icon">⚡</span>
+                                Quick Entry
+                            </button>
+                            <button id="close-report-btn" class="modern-btn secondary">
+                                <span class="btn-icon">💾</span>
+                                Close Report
+                            </button>
+                            <button id="back-to-reports-btn" class="modern-btn secondary">
+                                <span class="btn-icon">←</span>
+                                Back to Reports
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Entry Section (Initially Hidden) -->
+                    <div class="quick-entry-section" id="quick-entry-section" style="display: none;">
+                        <div class="quick-entry-header">
+                            <h3>Quick Entry - Add Multiple Expenses</h3>
+                            <div class="quick-entry-actions">
+                                <button id="add-row-btn" class="modern-btn secondary">+ Add Row</button>
+                                <button id="load-template-btn" class="modern-btn secondary">📋 Load Template</button>
+                                <button id="save-all-btn" class="modern-btn primary">💾 Save All</button>
+                                <button id="clear-all-btn" class="modern-btn secondary">🗑️ Clear All</button>
+                            </div>
+                        </div>
+
+                        <div class="quick-entry-instructions">
+                            <p>💡 <strong>Tip:</strong> Use Tab to navigate between cells, Enter to go to next row. Copy & paste from spreadsheets works too!</p>
+                        </div>
+
+                        <div class="quick-entry-stats">
+                            <div class="stats-item">
+                                <span id="row-count">0 rows</span>
+                            </div>
+                            <div class="stats-item saved-count">
+                                <span id="saved-expenses-count">0 expenses saved</span>
+                            </div>
+                        </div>
+
+                        <div class="quick-entry-table-container">
+                            <table class="quick-entry-table">
+                                <thead>
+                                    <tr>
+                                        <th>Account</th>
+                                        <th>Current Balance</th>
+                                        <th>Statement Balance</th>
+                                        <th>Payment Amount</th>
+                                        <th>Due Date</th>
+                                        <th>Auto Pay</th>
+                                        <th>Auto Pay Account</th>
+                                        <th>Paid</th>
+                                        <th>Comments</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="quick-entry-tbody">
+                                    <!-- Rows will be added dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Full Expenses Table (Hidden when quick entry is active) -->
+                    <div class="expenses-table-section" id="expenses-table-section" style="display: none;">
+                        <div class="table-header">
+                            <h3 id="table-title">Report Expenses</h3>
+                            <div class="table-filters">
+                                <select id="category-filter" class="clean-select">
+                                    <option value="">All Categories</option>
+                                </select>
+                                <select id="status-filter" class="clean-select">
+                                    <option value="">All Status</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="unpaid">Unpaid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="expenses-table-container">
+                            <table class="expenses-table">
+                                <thead>
+                                    <tr>
+                                        <th>Account</th>
+                                        <th>Category</th>
+                                        <th>Current Balance</th>
+                                        <th>Statement Balance</th>
+                                        <th>Payment Amount</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expenses-tbody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-report-state" id="empty-report-state">
+                        <div class="empty-icon">📊</div>
+                        <h3>No Monthly Reports Yet</h3>
+                        <p>Create your first monthly report to start tracking expenses</p>
+                        <button class="modern-btn primary" id="empty-state-create-btn">
+                            <span class="btn-icon">📊</span>
+                            Create Your First Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Entry View -->
+            <div id="quick-entry-view" class="view">
+                <div class="quick-entry-header">
+                    <h2>Quick Entry - Copy & Paste from OneNote</h2>
+                    <div class="quick-entry-actions">
+                        <button id="add-row-btn" class="btn btn-secondary">+ Add Row</button>
+                        <button id="save-all-btn" class="btn btn-primary">💾 Save All</button>
+                        <button id="clear-all-btn" class="btn btn-secondary">🗑️ Clear All</button>
+                    </div>
+                </div>
+
+                <div class="quick-entry-instructions">
+                    <p>💡 <strong>How to use:</strong> Copy rows from your OneNote table and paste them here. Use Tab to navigate between cells, Enter to go to next row.</p>
+                </div>
+
+                <div class="quick-entry-table-container">
+                    <table class="quick-entry-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Item</th>
+                                <th>Cur. Bal $</th>
+                                <th>Stmt. Bal. $</th>
+                                <th>Pay. Amt. $</th>
+                                <th>Due Date</th>
+                                <th>Paid</th>
+                                <th>Comments</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quick-entry-tbody">
+                            <!-- Rows will be added dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="quick-entry-footer">
+                    <div class="entry-stats">
+                        <span id="row-count">0 rows</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view">
+                <div class="analytics-controls">
+                    <select id="period-select">
+                        <option value="3months">Last 3 Months</option>
+                        <option value="6months" selected>Last 6 Months</option>
+                        <option value="1year">Last Year</option>
+                    </select>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="card">
+                        <h3>Spending Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="trends-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Category Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="category-trends-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view">
+                <div class="card">
+                    <h3>Application Settings</h3>
+                    <div class="settings-section">
+                        <h4>Data Management</h4>
+                        <button id="backup-btn" class="btn btn-secondary">📁 Create Backup</button>
+                        <button id="export-data-btn" class="btn btn-secondary">Export Data</button>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h4>Account Management</h4>
+                        <button id="view-archived-accounts-btn" class="btn btn-secondary">📦 View Archived Accounts</button>
+                        <p>View and manage accounts that have been archived from the main accounts view.</p>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h4>Categories</h4>
+                        <div id="categories-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h4>Quick Entry Templates</h4>
+                        <div class="template-management">
+                            <p>Create and manage templates for quick entry. Templates pre-populate accounts and categories to save time during monthly report creation.</p>
+                            
+                            <div class="template-controls">
+                                <button id="create-template-btn" class="btn btn-primary">+ Create New Template</button>
+                                <button id="refresh-templates-btn" class="btn btn-secondary">🔄 Refresh</button>
+                            </div>
+                            
+                            <div id="templates-list" class="templates-grid">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h4>Archived Reports</h4>
+                        <div class="archive-management">
+                            <p>Manage your archived monthly reports. Archived reports are hidden from the main view but can be restored or permanently deleted.</p>
+                            <div class="archive-controls">
+                                <button id="refresh-archive-btn" class="btn btn-secondary">🔄 Refresh Archive</button>
+                                <button id="clear-all-archive-btn" class="btn btn-danger">🗑️ Clear All Archive</button>
+                            </div>
+                            <div id="archived-reports-list" class="archived-reports-grid">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+
+    <!-- Add/Edit Expense Modal -->
+    <div id="expense-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Expense</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="expense-modal-body">
+                <div class="expense-tabs">
+                    <button class="tab-btn active" data-tab="expense-basic">📋 Basic Info</button>
+                    <button class="tab-btn" data-tab="expense-payment">💰 Payment Details</button>
+                    <button class="tab-btn" data-tab="expense-autopay">🔄 Auto Pay</button>
+                </div>
+
+                <form id="expense-form">
+                    <!-- Basic Info Tab -->
+                    <div id="expense-basic-tab" class="tab-content active">
+                        <div class="tab-section-header">
+                            <h3>📋 Basic Expense Information</h3>
+                            <p>Enter the essential details about this expense</p>
+                        </div>
+                        <div class="form-container">
+                            <div class="form-grid">
+                                <div class="form-section">
+                                    <h4>Account & Category</h4>
+                                    <div class="form-group">
+                                        <label for="expense-item">Account *</label>
+                                        <select id="expense-item" required onchange="expenseTracker.onExpenseAccountChange(this)">
+                                            <option value="">Select Account...</option>
+                                            <!-- Populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expense-type">Type</label>
+                                        <input type="text" id="expense-type" placeholder="e.g., Credit Card, Utility Bill">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expense-category">Category *</label>
+                                        <select id="expense-category" required>
+                                            <option value="">Select Category...</option>
+                                            <!-- Populated by JavaScript -->
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h4>Balance Information</h4>
+                                    <div class="form-group">
+                                        <label for="expense-current-balance">Current Balance</label>
+                                        <input type="number" id="expense-current-balance" step="0.01" placeholder="0.00">
+                                        <small class="form-help">Current account balance</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expense-statement-balance">Statement Balance</label>
+                                        <input type="number" id="expense-statement-balance" step="0.01" placeholder="0.00">
+                                        <small class="form-help">Balance shown on statement</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Details Tab -->
+                    <div id="expense-payment-tab" class="tab-content">
+                        <div class="tab-section-header">
+                            <h3>💰 Payment Details</h3>
+                            <p>Configure payment amount, due date, and status</p>
+                        </div>
+                        <div class="form-container">
+                            <div class="form-grid">
+                                <div class="form-section">
+                                    <h4>Payment Information</h4>
+                                    <div class="form-group">
+                                        <label for="expense-payment-amount">Payment Amount *</label>
+                                        <input type="number" id="expense-payment-amount" step="0.01" required placeholder="0.00">
+                                        <small class="form-help">Amount to be paid</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="expense-due-date">Due Date *</label>
+                                        <input type="date" id="expense-due-date" required>
+                                        <small class="form-help">When payment is due</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section">
+                                    <h4>Payment Status</h4>
+                                    <div class="form-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="expense-paid">
+                                            <span class="checkmark"></span>
+                                            Mark as Paid
+                                        </label>
+                                        <small class="form-help">Check if this expense has been paid</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-section full-width">
+                                    <h4>Additional Notes</h4>
+                                    <div class="form-group">
+                                        <label for="expense-comments">Comments</label>
+                                        <textarea id="expense-comments" rows="4" placeholder="Add any additional notes about this expense..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auto Pay Tab -->
+                    <div id="expense-autopay-tab" class="tab-content">
+                        <div class="tab-section-header">
+                            <h3>🔄 Auto Pay Settings</h3>
+                            <p>Configure automatic payment settings for this expense</p>
+                        </div>
+                        <div class="form-container">
+                            <div class="form-grid">
+                                <div class="form-section">
+                                    <h4>Auto Payment Configuration</h4>
+                                    <div class="form-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="expense-autopay">
+                                            <span class="checkmark"></span>
+                                            Enable Auto Payment
+                                        </label>
+                                        <small class="form-help">Automatically pay this expense</small>
+                                    </div>
+                                    
+                                    <div class="autopay-settings" id="expense-autopay-settings" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="expense-autopay-account">Auto Payment Account</label>
+                                            <select id="expense-autopay-account">
+                                                <option value="">Select Account...</option>
+                                                <!-- Populated by JavaScript -->
+                                            </select>
+                                            <small class="form-help">Account to charge for auto payment</small>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="expense-autopay-date">Auto Payment Date</label>
+                                            <input type="date" id="expense-autopay-date">
+                                            <small class="form-help">When auto payment will be processed</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="delete-expense-btn" style="display: none;">Delete Expense</button>
+                <button type="submit" class="btn btn-primary" form="expense-form">Save Expense</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Template Modal -->
+    <div id="create-template-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3 id="template-modal-title">Create Quick Entry Template</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="template-modal-body">
+                <div class="template-tabs">
+                    <button class="tab-btn active" data-tab="template-info">📋 Template Info</button>
+                    <button class="tab-btn" data-tab="template-accounts">🏦 Accounts</button>
+                </div>
+
+                <!-- Template Info Tab -->
+                <div id="template-info-tab" class="tab-content active">
+                    <form id="template-form">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="template-name">Template Name *</label>
+                                <input type="text" id="template-name" required placeholder="e.g., Monthly Bills Template">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="template-description">Description</label>
+                                <textarea id="template-description" rows="3" placeholder="Describe what this template is for..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="template-is-default">
+                                    <span class="checkmark"></span>
+                                    Set as Default Template
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Template Accounts Tab -->
+                <div id="template-accounts-tab" class="tab-content">
+                    <div class="template-accounts-header">
+                        <h4>Select Accounts for Template</h4>
+                        <div class="template-order-status" id="template-order-status" style="display: none;">
+                            <span class="order-changed-indicator">⚠️ Order changed - Save to persist</span>
+                        </div>
+                        <div class="template-account-controls">
+                            <button type="button" id="select-all-accounts-btn" class="btn btn-secondary">Select All</button>
+                            <button type="button" id="clear-all-accounts-btn" class="btn btn-secondary">Clear All</button>
+                        </div>
+                    </div>
+                    
+                    <div class="template-accounts-grid" id="template-accounts-grid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-template-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="delete-template-btn" style="display: none;">Delete Template</button>
+                <button type="button" class="btn btn-primary" id="save-template-btn">Save Template</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Monthly Report Modal -->
+    <div id="create-report-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Monthly Report</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="create-report-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="report-name">Report Name *</label>
+                        <input type="text" id="report-name" required placeholder="e.g., January 2026 Bills">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="report-month">Month *</label>
+                            <select id="report-month" required>
+                                <option value="">Select Month...</option>
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December">December</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="report-year">Year *</label>
+                            <select id="report-year" required>
+                                <!-- Populated by JavaScript -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-template">Quick Entry Template (Optional)</label>
+                        <select id="report-template">
+                            <option value="">No Template - Start Empty</option>
+                            <!-- Populated by JavaScript -->
+                        </select>
+                        <small class="form-help">Select a template to pre-populate accounts in quick entry</small>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-report-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Account Management Modal - REMOVED (using full-page solution instead) -->
+    <!--
+    This entire modal has been replaced with a full-page account creation experience.
+    All account creation now uses openAddAccountPage() function instead of modal.
+    Modal HTML commented out to prevent interference with expense report.
+    
+    <div id="account-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3 id="account-modal-title">Add New Account</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="account-modal-body">
+                <div class="account-tabs">
+                    <button class="tab-btn active" data-tab="account-basic">📋 Basic Info</button>
+                    <button class="tab-btn" data-tab="account-financial">💰 Financial Details</button>
+                    <button class="tab-btn" data-tab="account-autopay">🔄 Auto Pay Settings</button>
+                    <button class="tab-btn" data-tab="account-contact">📞 Contact & Notes</button>
+                </div>
+
+                <form id="account-form">
+                    [... all modal form content removed for brevity ...]
+                </form>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-account-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="archive-account-btn" style="display: none;">Archive Account</button>
+                <button type="button" class="btn btn-danger" id="delete-account-btn" style="display: none;">Delete Account</button>
+                <button type="button" class="btn btn-primary" id="save-account-btn">Save Account</button>
+            </div>
+        </div>
+    </div>
+    -->
+
+    <!-- Archived Accounts Modal -->
+    <div id="archived-accounts-modal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3>Archived Accounts</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <div class="archived-accounts-content">
+                <div class="archived-accounts-list" id="archived-accounts-list">
+                    <!-- Archived accounts will be populated here -->
+                </div>
+                
+                <div class="empty-archived-state" id="empty-archived-state" style="display: none;">
+                    <div class="empty-icon">📦</div>
+                    <h3>No Archived Accounts</h3>
+                    <p>Archived accounts will appear here</p>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="expenseTracker.closeArchivedAccountsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Insights Dashboard - Load Analytics Modules -->
+    <script src="analytics/browser-bundle.js"></script>
+    <script>

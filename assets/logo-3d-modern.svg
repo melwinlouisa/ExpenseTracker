@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gradient and Shadow Definitions -->
+  <defs>
+    <!-- Main background gradient (mint green) -->
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7dd3fc;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#06b6d4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0891b2;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Yellow accent gradient -->
+    <linearGradient id="yellowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Green chart gradient -->
+    <linearGradient id="greenGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#34d399;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Dark base gradient -->
+    <linearGradient id="darkGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#374151;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1f2937;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Shadow filters -->
+    <filter id="dropShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="rgba(0,0,0,0.3)"/>
+    </filter>
+    
+    <filter id="innerShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(0,0,0,0.2)"/>
+    </filter>
+  </defs>
+  
+  <!-- Main background with 3D effect -->
+  <rect x="32" y="32" width="448" height="448" rx="80" fill="url(#bgGradient)" filter="url(#dropShadow)"/>
+  
+  <!-- Inner highlight for 3D depth -->
+  <rect x="48" y="48" width="416" height="416" rx="64" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  
+  <!-- Dark base for charts (3D platform) -->
+  <rect x="80" y="320" width="352" height="120" rx="20" fill="url(#darkGradient)" filter="url(#innerShadow)"/>
+  
+  <!-- Bar Chart (3D bars) -->
+  <g transform="translate(120, 280)">
+    <!-- Bar 1 -->
+    <rect x="0" y="40" width="32" height="80" rx="6" fill="url(#yellowGradient)" filter="url(#innerShadow)"/>
+    <rect x="0" y="40" width="32" height="8" rx="6" fill="rgba(255,255,255,0.3)"/>
+    
+    <!-- Bar 2 -->
+    <rect x="48" y="20" width="32" height="100" rx="6" fill="url(#greenGradient)" filter="url(#innerShadow)"/>
+    <rect x="48" y="20" width="32" height="8" rx="6" fill="rgba(255,255,255,0.3)"/>
+    
+    <!-- Bar 3 -->
+    <rect x="96" y="0" width="32" height="120" rx="6" fill="url(#yellowGradient)" filter="url(#innerShadow)"/>
+    <rect x="96" y="0" width="32" height="8" rx="6" fill="rgba(255,255,255,0.3)"/>
+    
+    <!-- Bar 4 -->
+    <rect x="144" y="10" width="32" height="110" rx="6" fill="url(#greenGradient)" filter="url(#innerShadow)"/>
+    <rect x="144" y="10" width="32" height="8" rx="6" fill="rgba(255,255,255,0.3)"/>
+    
+    <!-- Bar 5 -->
+    <rect x="192" y="30" width="32" height="90" rx="6" fill="url(#yellowGradient)" filter="url(#innerShadow)"/>
+    <rect x="192" y="30" width="32" height="8" rx="6" fill="rgba(255,255,255,0.3)"/>
+  </g>
+  
+  <!-- Pie Chart (3D) -->
+  <g transform="translate(100, 340)">
+    <circle cx="0" cy="0" r="28" fill="url(#darkGradient)"/>
+    <circle cx="0" cy="0" r="24" fill="url(#greenGradient)"/>
+    <!-- Pie slices -->
+    <path d="M 0,0 L 0,-24 A 24,24 0 0,1 16.97,-16.97 Z" fill="url(#yellowGradient)"/>
+    <path d="M 0,0 L 16.97,-16.97 A 24,24 0 0,1 24,0 Z" fill="rgba(255,255,255,0.8)"/>
+    <circle cx="0" cy="0" r="24" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="2"/>
+  </g>
+  
+  <!-- Trend Arrow (3D) -->
+  <g transform="translate(280, 200)">
+    <!-- Arrow line -->
+    <polyline points="0,60 40,40 80,20 120,0" 
+              fill="none" stroke="url(#yellowGradient)" stroke-width="8" stroke-linecap="round"/>
+    <!-- Arrow head -->
+    <polygon points="120,0 100,8 100,-8" fill="url(#yellowGradient)"/>
+    <!-- 3D effect -->
+    <polyline points="0,64 40,44 80,24 120,4" 
+              fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  
+  <!-- ExpenseTracker Text -->
+  <g transform="translate(256, 140)">
+    <!-- Shadow text -->
+    <text x="2" y="2" font-family="Arial, sans-serif" font-size="36" font-weight="900" 
+          text-anchor="middle" fill="rgba(0,0,0,0.3)">EXPENSE</text>
+    <text x="2" y="42" font-family="Arial, sans-serif" font-size="36" font-weight="900" 
+          text-anchor="middle" fill="rgba(0,0,0,0.3)">TRACKER</text>
+    
+    <!-- Main text -->
+    <text x="0" y="0" font-family="Arial, sans-serif" font-size="36" font-weight="900" 
+          text-anchor="middle" fill="white">EXPENSE</text>
+    <text x="0" y="40" font-family="Arial, sans-serif" font-size="36" font-weight="900" 
+          text-anchor="middle" fill="white">TRACKER</text>
+  </g>
+</svg>

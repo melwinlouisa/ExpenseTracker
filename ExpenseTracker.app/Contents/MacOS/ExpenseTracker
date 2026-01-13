@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Get the directory of this script
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+RESOURCES_DIR="$DIR/../Resources"
+
+# Change to the resources directory
+cd "$RESOURCES_DIR"
+
+# Try to find Node.js in common locations
+NODE_PATH=""
+if command -v node >/dev/null 2>&1; then
+    NODE_PATH="node"
+elif [ -f "/usr/local/bin/node" ]; then
+    NODE_PATH="/usr/local/bin/node"
+elif [ -f "/opt/homebrew/bin/node" ]; then
+    NODE_PATH="/opt/homebrew/bin/node"
+elif [ -f "$HOME/.nvm/versions/node/*/bin/node" ]; then
+    NODE_PATH=$(find "$HOME/.nvm/versions/node" -name "node" -type f | head -1)
+else
+    echo "❌ Node.js not found. Please install Node.js to run ExpenseTracker."
+    exit 1
+fi
+
+# Set NODE_ENV to production
+export NODE_ENV=production
+
+# Launch the Electron app
+echo "🚀 Starting ExpenseTracker..."
+"$NODE_PATH" node_modules/electron/cli.js .

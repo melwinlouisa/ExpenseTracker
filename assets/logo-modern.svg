@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gradient Definitions -->
+  <defs>
+    <linearGradient id="modernGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="modernAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+    </linearGradient>
+    <filter id="modernShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="rgba(0,0,0,0.15)"/>
+    </filter>
+  </defs>
+  
+  <!-- Background with Rounded Square -->
+  <rect x="32" y="32" width="448" height="448" rx="80" fill="url(#modernGradient)" filter="url(#modernShadow)"/>
+  
+  <!-- Inner Highlight -->
+  <rect x="48" y="48" width="416" height="416" rx="64" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+  
+  <!-- Main Logo Symbol - Stylized "ET" -->
+  <g transform="translate(128, 128)">
+    <!-- "E" Shape -->
+    <rect x="0" y="0" width="48" height="256" rx="12" fill="white"/>
+    <rect x="0" y="0" width="160" height="48" rx="12" fill="white"/>
+    <rect x="0" y="104" width="140" height="48" rx="12" fill="white"/>
+    <rect x="0" y="208" width="160" height="48" rx="12" fill="white"/>
+    
+    <!-- "T" Shape with Dollar Integration -->
+    <rect x="200" y="0" width="160" height="48" rx="12" fill="url(#modernAccent)"/>
+    <rect x="256" y="0" width="48" height="256" rx="12" fill="url(#modernAccent)"/>
+    
+    <!-- Dollar Symbol Elements -->
+    <rect x="240" y="80" width="80" height="32" rx="16" fill="white"/>
+    <rect x="248" y="128" width="64" height="32" rx="16" fill="white"/>
+    <rect x="240" y="176" width="80" height="32" rx="16" fill="white"/>
+  </g>
+  
+  <!-- Chart Elements at Bottom -->
+  <g transform="translate(128, 400)">
+    <!-- Chart Bars -->
+    <rect x="0" y="40" width="32" height="48" rx="8" fill="rgba(255,255,255,0.7)"/>
+    <rect x="48" y="24" width="32" height="64" rx="8" fill="rgba(255,255,255,0.8)"/>
+    <rect x="96" y="8" width="32" height="80" rx="8" fill="rgba(255,255,255,0.9)"/>
+    <rect x="144" y="32" width="32" height="56" rx="8" fill="rgba(255,255,255,0.8)"/>
+    <rect x="192" y="16" width="32" height="72" rx="8" fill="white"/>
+    <rect x="240" y="28" width="32" height="60" rx="8" fill="rgba(255,255,255,0.8)"/>
+    
+    <!-- Trend Line -->
+    <polyline points="16,64 64,48 112,32 160,44 208,28 256,40" 
+              fill="none" stroke="url(#modernAccent)" stroke-width="6" stroke-linecap="round"/>
+    
+    <!-- Data Points -->
+    <circle cx="16" cy="64" r="8" fill="url(#modernAccent)"/>
+    <circle cx="64" cy="48" r="8" fill="url(#modernAccent)"/>
+    <circle cx="112" cy="32" r="8" fill="url(#modernAccent)"/>
+    <circle cx="160" cy="44" r="8" fill="url(#modernAccent)"/>
+    <circle cx="208" cy="28" r="8" fill="url(#modernAccent)"/>
+    <circle cx="256" cy="40" r="8" fill="url(#modernAccent)"/>
+  </g>
+</svg>

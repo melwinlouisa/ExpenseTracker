@@ -1,0 +1,181 @@
+<!-- 
+  Add these script tags to your src/renderer/index.html file
+  Place them just before the closing </body> tag, after your existing app.js script
+-->
+
+<!-- Financial Insights Dashboard Scripts -->
+<script>
+// Since we're in a renderer process, we need to use require() for Node.js modules
+// Add this script block to handle module loading
+
+// Mock require function for browser environment
+if (typeof require === 'undefined') {
+    window.require = function(modulePath) {
+        // This is a simplified mock - in a real Electron app, require should work
+        console.warn('Module require not available:', modulePath);
+        return {};
+    };
+}
+
+// Mock module.exports for browser environment
+if (typeof module === 'undefined') {
+    window.module = { exports: {} };
+}
+</script>
+
+<!-- Load the analytics modules in dependency order -->
+<script src="../analytics/CalculationEngine.js"></script>
+<script src="../analytics/AnalyticsCache.js"></script>
+<script src="../analytics/DatabaseAnalyticsExtension.js"></script>
+<script src="../analytics/AnalyticsEngine.js"></script>
+<script src="../analytics/ChartManager.js"></script>
+<script src="../analytics/CashFlowEngine.js"></script>
+<script src="../analytics/CashFlowDashboard.js"></script>
+<script src="../analytics/FinancialInsightsDashboard.js"></script>
+<script src="../analytics/simple-integration.js"></script>
+
+<!-- Integration Script -->
+<script>
+// Modify your existing ExpenseTracker class to include the new dashboard
+// Add this to your app.js file or include it here
+
+// Override the existing updateAnalytics method
+if (typeof expenseTracker !== 'undefined') {
+    // Store the original method as backup
+    expenseTracker.originalUpdateAnalytics = expenseTracker.updateAnalytics;
+    
+    // Replace with the new method
+    expenseTracker.updateAnalytics = async function(period = '6months') {
+        try {
+            console.log('Loading Financial Insights Dashboard...');
+            
+            // Check if the new dashboard classes are available
+            if (window.FinancialInsightsIntegration && window.FinancialInsightsIntegration.isAvailable()) {
+                await window.FinancialInsightsIntegration.updateAnalytics(period);
+            } else {
+                console.log('Financial Insights not available, using original analytics');
+                await this.originalUpdateAnalytics(period);
+            }
+        } catch (error) {
+            console.error('Error in updateAnalytics:', error);
+            // Fallback to original analytics
+            await this.originalUpdateAnalytics(period);
+        }
+    };
+    
+    console.log('Financial Insights Dashboard integration loaded');
+} else {
+    console.warn('ExpenseTracker not found - make sure this script loads after app.js');
+}
+</script>
+
+<!-- 
+  ALTERNATIVE SIMPLE APPROACH:
+  If the above doesn't work, you can manually initialize the dashboard
+  by adding this button to your analytics view for testing:
+-->
+
+<!-- Add this button to your analytics view HTML for manual testing -->
+<div style="margin: 20px; text-align: center;">
+    <button id="load-financial-insights" style="
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    ">
+        🚀 Load Financial Insights Dashboard
+    </button>
+</div>
+
+<script>
+// Manual initialization for testing
+document.addEventListener('DOMContentLoaded', function() {
+    const loadButton = document.getElementById('load-financial-insights');
+    if (loadButton) {
+        loadButton.addEventListener('click', async function() {
+            try {
+                loadButton.textContent = '⏳ Loading...';
+                loadButton.disabled = true;
+                
+                if (window.FinancialInsightsIntegration) {
+                    await window.FinancialInsightsIntegration.initialize();
+                    loadButton.textContent = '✅ Dashboard Loaded!';
+                    loadButton.style.background = '#10b981';
+                } else {
+                    throw new Error('Financial Insights not available');
+                }
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+                loadButton.textContent = '❌ Failed to Load';
+                loadButton.style.background = '#ef4444';
+                loadButton.disabled = false;
+            }
+        });
+    }
+});
+</script>
+
+<!-- 
+  QUICK TEST APPROACH:
+  If you want to see the dashboard immediately without full integration,
+  add this to your analytics view:
+-->
+
+<div id="quick-test-dashboard" style="display: none;">
+    <h2>🧪 Quick Test - Financial Insights Dashboard</h2>
+    <p>This is a standalone test of the cash flow dashboard.</p>
+    <div id="test-cash-flow-dashboard"></div>
+    
+    <script>
+    // Quick test function
+    async function quickTestDashboard() {
+        try {
+            // Show the test area
+            document.getElementById('quick-test-dashboard').style.display = 'block';
+            
+            // Create a mock database for testing
+            const mockDatabase = {
+                all: async (sql, params) => {
+                    console.log('Mock DB query:', sql, params);
+                    // Return sample data for testing
+                    return [
+                        { month: '2024-01', incoming: 5000, outgoing: 3500, net_flow: 1500, transaction_count: 25 },
+                        { month: '2024-02', incoming: 5200, outgoing: 3800, net_flow: 1400, transaction_count: 28 },
+                        { month: '2024-03', incoming: 4800, outgoing: 3200, net_flow: 1600, transaction_count: 22 }
+                    ];
+                },
+                get: async (sql, params) => {
+                    const results = await this.all(sql, params);
+                    return results[0] || null;
+                },
+                run: async (sql, params) => {
+                    console.log('Mock DB run:', sql, params);
+                    return { changes: 1 };
+                }
+            };
+            
+            // Initialize dashboard with mock data
+            if (typeof CashFlowDashboard !== 'undefined') {
+                const dashboard = new CashFlowDashboard(mockDatabase);
+                await dashboard.initialize('test-cash-flow-dashboard');
+                console.log('Quick test dashboard loaded successfully!');
+            } else {
+                throw new Error('CashFlowDashboard class not found');
+            }
+            
+        } catch (error) {
+            console.error('Quick test failed:', error);
+            document.getElementById('test-cash-flow-dashboard').innerHTML = 
+                '<div style="color: red; padding: 20px;">Quick test failed: ' + error.message + '</div>';
+        }
+    }
+    
+    // Auto-run quick test if in analytics view
+    if (document.getElementById('analytics-view') && document.getElementById('analytics-view').classList.contains('active')) {
+        setTimeout(quickTestDashboard, 1000);
+    }
+    </script>
+</div>

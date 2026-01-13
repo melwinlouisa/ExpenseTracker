@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RESOURCES_DIR="${SCRIPT_DIR}/../Resources"
+
+# Change to the resources directory
+cd "${RESOURCES_DIR}"
+
+# Check if electron exists
+if [ ! -f "node_modules/.bin/electron" ]; then
+    echo "Error: Electron not found in node_modules"
+    exit 1
+fi
+
+# Launch the electron app
+exec "./node_modules/.bin/electron" "."

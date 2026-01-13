@@ -1,0 +1,47 @@
+{
+  "name": "expense-tracker",
+  "version": "1.1.0",
+  "description": "Secure local expense tracking application",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build-mac": "./build-app.sh",
+    "prod": "npm run build-mac && echo 'Production app ready: Expense Tracker.app'",
+    "test": "jest"
+  },
+  "keywords": [
+    "expense",
+    "tracker",
+    "finance",
+    "local",
+    "secure"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3",
+    "electron-packager": "^17.1.2",
+    "electron-rebuild": "^3.2.9",
+    "jest": "^29.0.0"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "chart.js": "^4.4.0",
+    "date-fns": "^2.30.0",
+    "sqlite3": "^5.1.6"
+  },
+  "build": {
+    "appId": "com.yourname.expense-tracker",
+    "productName": "Expense Tracker",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/**/*"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+<!-- 
+  FINANCIAL INSIGHTS DASHBOARD INTEGRATION
+  
+  Add this code to your src/renderer/index.html file just before the closing </body> tag
+  This will make the Financial Insights Dashboard visible in your Analytics tab
+-->
+
+<!-- Financial Insights Dashboard Scripts -->
+<script src="../analytics/CalculationEngine.js"></script>
+<script src="../analytics/AnalyticsCache.js"></script>
+<script src="../analytics/DatabaseAnalyticsExtension.js"></script>
+<script src="../analytics/AnalyticsEngine.js"></script>
+<script src="../analytics/ChartManager.js"></script>
+<script src="../analytics/CashFlowEngine.js"></script>
+<script src="../analytics/CashFlowDashboard.js"></script>
+<script src="../analytics/SubscriptionIntelligenceEngine.js"></script>
+<script src="../analytics/SubscriptionDashboard.js"></script>
+<script src="../analytics/FinancialInsightsDashboard.js"></script>
+<script src="../analytics/dashboard-integration.js"></script>
+
+<!-- Integration Status (Optional - shows confirmation that dashboard is ready) -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Show integration status after 2 seconds
+    setTimeout(function() {
+        if (window.DashboardIntegration) {
+            window.DashboardIntegration.addStatusIndicator();
+        }
+    }, 2000);
+});
+</script>
+
+<!-- 
+  THAT'S IT! 
+  
+  After adding this code:
+  1. Save your index.html file
+  2. Restart your Electron application
+  3. Click on the "📈 Analytics" tab
+  4. You should see the new Financial Insights Dashboard with tabs for:
+     - 💰 Cash Flow (fully functional)
+     - 🔄 Subscriptions (coming soon)
+     - 📊 Reports (coming soon)
+     - 📈 Categories (coming soon)
+     - ❤️ Health (coming soon)
+     - 🔮 Predictions (coming soon)
+  
+  TROUBLESHOOTING:
+  - If you see errors, check the browser console (F12)
+  - Make sure all script files exist in the src/analytics/ folder
+  - Ensure you have closed monthly reports with expense data
+  - Try refreshing the page or restarting the app
+  
+  The dashboard will gracefully fall back to your original analytics if there are any issues.
+-->
